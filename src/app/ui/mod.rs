@@ -1,0 +1,10 @@
+mod app_tree;
+mod center;
+mod context_menu;
+mod layout;
+mod left_panel;
+mod right_panel;
+mod search_bar;
+mod search_results;
+mod status_bar;
+mod top_bar;

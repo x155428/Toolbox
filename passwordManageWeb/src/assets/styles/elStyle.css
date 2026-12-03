@@ -1,0 +1,157 @@
+@import '@/assets/styles/base.css';
+
+/*Element Plus组件样式*/
+/* 按钮 */
+.el-button {
+     transition: all 0.3s ease !important;
+     border-radius: 8px !important;
+     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+.el-button:hover,
+.el-button:focus {
+     transform: translateY(-1px) !important;
+     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15) !important;
+}
+
+.el-button:active {
+     transform: translateY(0) !important;
+     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+.el-button--primary {
+     background-color: var(--color-primary) !important;
+     border-color: var(--color-primary) !important;
+     color: #fff !important;
+}
+
+.el-button--primary:hover,
+.el-button--primary:focus {
+     background-color: var(--color-primary-hover) !important;
+     border-color: var(--color-primary-hover) !important;
+     color: #fff !important;
+}
+
+.el-button--primary:active {
+     background-color: var(--color-primary-active) !important;
+     border-color: var(--color-primary-active) !important;
+}
+
+.el-button--danger {
+     background-color: var(--color-danger) !important;
+     border-color: var(--color-danger) !important;
+     color: #fff !important;
+}
+
+.el-button--danger:hover,
+.el-button--danger:focus {
+     background-color: var(--color-danger-hover) !important;
+     border-color: var(--color-danger-hover) !important;
+     color: #fff !important;
+}
+
+.el-button--danger:active {
+     background-color: var(--color-danger-active) !important;
+     border-color: var(--color-danger-active) !important;
+}
+
+.el-button--success {
+     background-color: var(--color-success) !important;
+     border-color: var(--color-success) !important;
+     color: #fff !important;
+}
+
+.el-button--success:hover,
+.el-button--success:focus {
+     background-color: var(--color-success-hover) !important;
+     border-color: var(--color-success-hover) !important;
+     color: #fff !important;
+}
+
+.el-button--success:active {
+     background-color: var(--color-success-active) !important;
+     border-color: var(--color-success-active) !important;
+}
+
+.el-button--warning {
+     background-color: var(--color-warning) !important;
+     border-color: var(--color-warning) !important;
+     color: #fff !important;
+}
+
+.el-button--warning:hover,
+.el-button--warning:focus {
+     background-color: var(--color-warning-hover) !important;
+     border-color: var(--color-warning-hover) !important;
+     color: #fff !important;
+}
+
+.el-button--warning:active {
+     background-color: var(--color-warning-active) !important;
+     border-color: var(--color-warning-active) !important;
+}
+
+/* 焦点样式统一优化 */
+.el-button:focus {
+     outline: 2px solid var(--color-primary) !important;
+     outline-offset: 2px;
+}
+
+/* 消息提示统一外观（配合 src/js/feedback.js 使用，右下角轻量通知） */
+.el-notification {
+     width: auto;
+     min-width: 240px;
+     max-width: 420px;
+     padding: 12px 16px;
+     background-color: var(--bg-container);
+     border: 1px solid var(--border-color);
+     border-radius: var(--radius-md);
+     box-shadow: var(--shadow-md);
+}
+
+.el-notification .el-notification__content {
+     margin: 0;
+     color: var(--text-main);
+     font-size: var(--font-size-base);
+     line-height: 1.6;
+     word-break: break-word;
+}
+
+.el-notification .el-notification__icon {
+     font-size: 18px;
+}
+
+.el-notification .el-notification__closeBtn {
+     color: var(--text-muted);
+}
+
+/* ===== 弹窗：圆角统一在此定义，各页面不再单独覆盖 ===== */
+.el-dialog,
+.el-message-box {
+     border-radius: var(--radius-lg);
+     overflow: hidden;
+}
+
+/* ===== 弹窗关闭按钮：热区与圆角容器对齐 ===== */
+/* 默认是贴角的 48×48 方形热区，压在圆角上会露出直角 */
+.el-dialog__headerbtn,
+.el-message-box__headerbtn {
+     top: 10px;
+     right: 10px;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     width: 30px;
+     height: 30px;
+     padding: 0;
+     border-radius: 8px;
+     outline: none;
+     transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+.el-dialog__headerbtn:hover,
+.el-dialog__headerbtn:focus-visible,
+.el-message-box__headerbtn:hover,
+.el-message-box__headerbtn:focus-visible {
+     background-color: var(--bg-muted);
+}

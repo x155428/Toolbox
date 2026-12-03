@@ -1,0 +1,25 @@
+# 本地构建配置
+#
+# [http] proxy
+#   关闭代理直连 crates.io。若你所在网络必须走代理，请把代理地址填回 proxy。
+#
+# [env] GPUI_FXC_PATH
+#   fc-gpui 的 release 构建需要 DirectX 着色器编译器 fxc.exe（属于 Windows SDK）。
+#   它的自动查找只认 "C:\Program Files (x86)\Windows Kits\..."，SDK 装在别的盘时会找不到。
+#   这里显式指定路径，避免 release 构建失败。
+#   如果你的 SDK 版本/路径不同，改成自己的路径即可，或删除本项并设置同名环境变量。
+
+[http]
+proxy = ""
+check-revoke = false
+
+[net]
+retry = 3
+
+
+[registries.crates-io]
+protocol = "sparse"
+
+[env]
+GPUI_FXC_PATH = "D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\fxc.exe"
+

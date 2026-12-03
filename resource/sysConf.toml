@@ -1,0 +1,48 @@
+[cors]
+allowed_headers = [
+    "Authorization",
+    "Content-Type",
+    "X-Requested-With",
+]
+allowed_methods = [
+    "POST",
+    "GET",
+]
+allowed_origins = [
+    "https://xiaoyudemo.com:8888",
+    "https://xiaoyudemo.com:8889",
+]
+
+[database]
+type = "sqlite"
+
+[database.mysql]
+
+[database.sqlite]
+sqliteDbPath = "./db/passwdManage.db"
+
+[logging]
+
+[security]
+
+[server]
+host = "xiaoyudemo.com"
+port = 8443
+read_timeout = 30
+write_timeout = 30
+
+[session]
+cleanup_expired_sessions_time = 20
+domain = ".xiaoyudemo.com"
+http_only = true
+max_age = 600
+path = "/"
+same_site = "None"
+secure = true
+
+[ssl]
+certificate_file = "../crt/server.crt"
+private_key_file = "../crt/server.key"
+
+[userKey]
+aesKeyBase64 = ""

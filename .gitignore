@@ -1,0 +1,117 @@
+################################################################################
+# Toolbox — 顶层 .gitignore
+# 说明：本文件为仓库根配置，子目录中的规则同样会被覆盖（无路径前缀的规则
+#       匹配任意层级），因此无需在每个子项目重复维护。
+################################################################################
+
+# ===== 编辑器 / IDE =====
+.idea/
+.vscode/
+.fleet/
+*.swp
+*.swo
+*~
+.history/
+
+# ===== AI 编程助手 / IDE 本地目录 =====
+# Trae
+.trae/
+.trae-cn/
+# Cursor
+.cursor/
+# Claude Code
+.claude/
+# Windsurf
+.windsurf/
+# Continue
+.continue/
+.workbuddy/
+# VS Code 系分支（VSCodium / Cline / Roo Code / Kilo Code 等）
+.codium/
+.cline/
+.roo/
+.kilocode/
+# Codeium / Tabnine / Augment / Qodo / Sourcegraph
+.codeium/
+.tabnine/
+.augment/
+.qodo/
+.sourcegraph/
+# Aider / Kiro / Zed / OpenCode / Gemini CLI / Amazon Q
+.aider*
+.kiro/
+.zed/
+.opencode/
+.gemini/
+.amazonq/
+
+# ===== 操作系统临时文件 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+################################################################################
+# 所有 Rust 子项目共用
+################################################################################
+/target/
+**/target/
+*.pdb
+
+################################################################################
+# Node / 前端（passwordManageWeb 等）
+################################################################################
+node_modules/
+dist/
+dev.log
+dev.err
+
+################################################################################
+# passwordManageServerRust — Rust 密码管理器后端
+################################################################################
+# 运行期 SQLite 数据库文件
+passwordManageServerRust/db/*.db
+passwordManageServerRust/db/*.db-shm
+passwordManageServerRust/db/*.db-wal
+passwordManageServerRust/db/passwdManage.db
+passwordManageServerRust/passwdManage.db
+
+# 用户运行时上传的头像
+passwordManageServerRust/avatars/
+
+# 发布打包产物
+passwordManageServerRust/password_manage_server.exe
+
+################################################################################
+# service — Windows 服务
+################################################################################
+service/err.log
+service/out.log
+service/toolbox_app.lnk
+service/*.log
+
+################################################################################
+# resource/ — 运行时资源集中目录
+################################################################################
+
+################################################################################
+# 仓库根目录运行期数据 / 临时文件
+################################################################################
+*.db
+*.db-shm
+*.db-wal
+db/
+*.log
+
+# 发布打包目录（build.bat 默认输出到 Toolbox/）
+/Toolbox/
+/release/
+发布/
+*.zip
+*.7z
+*.rar
+*.tar.gz
+
+# ===== 临时探针 / 调试脚本 =====
+screen_probe.*
+reg_probe.*
+paste_probe.*

@@ -1,0 +1,91 @@
+[package]
+name = "toolbox"
+version = "0.1.0"
+edition = "2024"
+
+[profile.dev]
+debug = 0
+incremental = false
+
+
+[profile.release]
+debug = 0
+opt-level = "s"       # 体积性能折中
+lto = true            # 链接时优化
+codegen-units = 1     # 提高跨模块优化能力
+strip = true          # 去除符号信息
+panic = "abort"       # Panic 时直接终止
+incremental = false   # 关闭增量编译
+
+[dependencies]
+# fc-gpui：Zed GPUI 的衍生版本，内置系统托盘 / 全局热键 / 通知（crate 名为 fc-gpui，lib 名为 gpui）
+fc-gpui = "0.13.0"
+# rich_note_editor：便签图文混合编辑器（连续文本基底 + 浮动图片）
+rich_note_editor = { path = "rich_note_editor" }
+# fc-ui：面向 fc-gpui 的组件库（输入框、滑块、可拖拽分栏、树、状态栏）
+fc-ui = { version = "0.9.7", default-features = false, features = [
+    "accessibility",
+    "bundled-fonts",
+    "image-format-png",
+    "image-format-jpeg",
+    "image-format-ico",
+] }
+# libloading：运行时动态加载 sqlite3.dll，避免 MSVC 编译 SQLite 源码的命令行长度问题
+libloading = "0.8"
+# image：把 Windows 原生图标编码为 PNG，供 GPUI 直接显示
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+# raw-window-handle：贴屏窗口拖动时取原生 HWND（与 fc-gpui 使用同一版本）
+raw-window-handle = "0.6"
+# 邮件提醒：自实现 SMTP over TLS（rustls + 系统根证书）
+rustls = { version = "0.23.46", default-features = false, features = [
+    "ring",
+    "std",
+    "tls12",
+    "logging",
+] }
+rustls-native-certs = "0.8.5"
+# base64：SMTP AUTH 与 MIME 头/正文编码
+base64 = "0.22.1"
+# zeroize：邮件账号密码使用后安全清零
+zeroize = "1.9.1"
+# serde / serde_json：网卡预配置序列化到 user_settings
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# HTTP 静态服务器：Hyper 1.x 在独立线程的 Tokio 运行时上提供 Web 部署服务
+hyper = { version = "1.12", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+tokio = { version = "1.54", features = ["rt", "net", "fs", "sync", "io-util", "time"] }
+# HTTPS：复用已有的 rustls ring 实现，避免引入 aws-lc-rs
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+mime_guess = "2.0"
+percent-encoding = "2.3"
+# FTP 目录列表的修改时间格式化（HTTP 的 Date 头依赖已引入该 crate）
+httpdate = "1.0"
+# windows：调用 Win32 API 提取文件 / exe / lnk 的原生图标
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Dwm",
+    "Win32_Storage_FileSystem",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_DataExchange",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_IO",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Pipes",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+    "Win32_System_SystemInformation",
+    "Win32_System_Time",
+    "Win32_Security_Cryptography",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinSock",
+] }
