@@ -32,6 +32,9 @@ impl ToolboxApp {
         position: TreeDropPosition,
         cx: &mut Context<Self>,
     ) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         let Some(mv) = resolve_drop_target(&self.tree_items, source_id, target_id, position) else {
             self.status_left = "无法移动到该位置：可能形成循环或超过三层".into();
             self.refresh_status_bar(cx);
@@ -80,6 +83,9 @@ impl ToolboxApp {
     // @Description: 打开「清空全部菜单」确认对话框（需求②：移除冗余的"新建"按钮，改为清空按钮）
     // @param cx 视图上下文
     pub(crate) fn begin_clear_all(&mut self, cx: &mut Context<Self>) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         self.context_menu = None;
         self.clear_dialog = None;
 
@@ -144,6 +150,9 @@ impl ToolboxApp {
     // @Description: 执行清空全部菜单（外键 CASCADE 自动清 resource_entry）
     // @param cx 视图上下文
     pub(crate) fn clear_all_data(&mut self, cx: &mut Context<Self>) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         match catalog_repo::clear_all_nodes(&self.db) {
             Ok(changes) => {
                 self.clear_dialog = None;
@@ -165,6 +174,9 @@ impl ToolboxApp {
     // @param parent 父节点 id（None 表示根目录）
     // @param cx 视图上下文
     pub(crate) fn begin_create_group(&mut self, parent: Option<String>, cx: &mut Context<Self>) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         if let Some(parent_id) = parent.as_deref() {
             if find_item(&self.tree_items, parent_id).is_none()
                 || !can_create_child(&self.tree_items, parent_id)
@@ -273,6 +285,9 @@ impl ToolboxApp {
     // @param id 待删除的节点 id
     // @param cx 视图上下文
     pub(crate) fn begin_delete_node(&mut self, id: String, cx: &mut Context<Self>) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         let Some(item) = find_item(&self.tree_items, &id) else {
             return;
         };
@@ -351,6 +366,9 @@ impl ToolboxApp {
     // @param id 待重命名的节点 id
     // @param cx 视图上下文
     pub(crate) fn begin_rename_node(&mut self, id: String, cx: &mut Context<Self>) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         let Some(item) = find_item(&self.tree_items, &id) else {
             return;
         };
@@ -455,6 +473,9 @@ impl ToolboxApp {
     // @param name 用户输入的名称
     // @param cx 视图上下文
     pub(crate) fn create_group(&mut self, parent: Option<String>, name: &str, cx: &mut Context<Self>) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         if let Some(parent_id) = parent.as_deref() {
             if !can_create_child(&self.tree_items, parent_id) {
                 return;
@@ -536,6 +557,9 @@ impl ToolboxApp {
     // @param id 目标节点 id（目录为纯数字，资源入口为 res: 前缀）
     // @param cx 视图上下文
     pub(crate) fn delete_node(&mut self, id: &str, cx: &mut Context<Self>) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         // 资源入口：仅删除绑定关系，不删除资源实体
         if let Some(entry_id_str) = id.strip_prefix("res:") {
             let entry_id = match entry_id_str.parse::<i64>() {
@@ -615,6 +639,9 @@ impl ToolboxApp {
     // @param name 新名称
     // @param cx 视图上下文
     pub(crate) fn rename_node(&mut self, id: &str, name: &str, cx: &mut Context<Self>) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         let trimmed = name.trim();
         if trimmed.is_empty() {
             self.close_dialog(cx);

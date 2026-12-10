@@ -195,6 +195,8 @@ pub struct ToolboxApp {
     hide_on_close: bool,
     /// 资源项是否需要双击才触发打开（关闭时为单击触发）
     resource_double_click_to_open: bool,
+    /// 布局锁定：开启后禁止新增、删除、重命名、移动和排序资源或分组
+    layout_locked: bool,
     /// 日志等级（Off / Error / Warning / Info）
     log_level: logging::LogLevel,
     /// 配置页日志等级下拉框状态
@@ -666,6 +668,7 @@ impl ToolboxApp {
             settings_repo::get_bool_setting(&db, "main_window_always_on_top", false);
         let resource_double_click_to_open =
             settings_repo::get_bool_setting(&db, "resource_double_click_to_open", true);
+        let layout_locked = settings_repo::get_bool_setting(&db, "layout_locked", false);
         let sticky_opacity = settings_repo::get_f32_setting(&db, "sticky_opacity", 0.9);
         // 背景透明度默认 0：背景完全透明，内容仍然清晰
         let sticky_background_opacity =
@@ -960,6 +963,7 @@ impl ToolboxApp {
             hide_on_blur,
             hide_on_close,
             resource_double_click_to_open,
+            layout_locked,
             main_always_on_top,
             main_topmost_applied: None,
             log_level,

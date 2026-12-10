@@ -53,6 +53,33 @@ fn should_open_resource(double_click: bool, click_count: usize) -> bool {
     }
 }
 
+/// 资源卡片左右半区的排序落点：左半区插到目标之前，右半区插到目标之后。
+fn resource_reorder_zone(
+    target_entry_id: i64,
+    after: bool,
+    this_reorder: Entity<ToolboxApp>,
+) -> AnyElement {
+    div()
+        .absolute()
+        .top(px(0.))
+        .left(if after { px(48.) } else { px(0.) })
+        .w(px(48.))
+        .h(CARD_HEIGHT)
+        .drag_over::<ResourceDragItem>(|style, _, _, _| {
+            style
+                .bg(gpui::rgba(0x5b8cff30))
+                .border_1()
+                .border_color(gpui::rgb(0x5b8cff))
+                .rounded_md()
+        })
+        .on_drop::<ResourceDragItem>(move |drag, _, cx| {
+            this_reorder.update(cx, |this, cx| {
+                this.reorder_resource_entry(drag.entry_id, target_entry_id, after, cx);
+            });
+        })
+        .into_any_element()
+}
+
 fn render_resource_card(
     idx: usize,
     entry: &ResourceEntry,
@@ -62,8 +89,11 @@ fn render_resource_card(
     icons: Entity<IconManager>,
     high_priority: bool,
     double_click_to_open: bool,
+    enable_reorder: bool,
+    drag_active: bool,
     this_open: Entity<ToolboxApp>,
     this_menu: Entity<ToolboxApp>,
+    this_reorder: Entity<ToolboxApp>,
 ) -> AnyElement {
     let display = entry.display_name.as_deref().unwrap_or(&res.name);
     let kind = resource_kind(&res.rtype);
@@ -111,6 +141,7 @@ fn render_resource_card(
 
     let card = div()
         .id(format!("resource-card-{}", entry_id))
+        .relative()
         .flex()
         .flex_col()
         .items_center()
@@ -124,18 +155,25 @@ fn render_resource_card(
             style
         })
         .cursor_pointer();
-    let card = card.on_drag(
-        ResourceDragItem {
-            entry_id: drag_entry_id,
-            label: drag_label,
-        },
-        |drag, cursor_offset, _window, cx| {
-            cx.new(|_| TreeDragPreview::new(drag.label.clone(), cursor_offset))
-        },
-    );
-    card
-        .on_mouse_down(MouseButton::Left, move |event, _window, cx| {
-            if should_open_resource(double_click_to_open, event.click_count) {
+    let card = if enable_reorder {
+        card.on_drag(
+            ResourceDragItem {
+                entry_id: drag_entry_id,
+                label: drag_label,
+            },
+            |drag, cursor_offset, _window, cx| {
+                cx.new(|_| TreeDragPreview::new(drag.label.clone(), cursor_offset))
+            },
+        )
+    } else {
+        card
+    };
+    let mut card = card
+        // 打开动作必须等鼠标抬起后再执行：若放在 mousedown 中，ShellExecute 或
+        // 随后的隐藏窗口会抢在 mouseup 派发前发生，GPUI 收不到释放事件，
+        // 导致鼠标一直保持按下/选中状态。
+        .on_click(move |event, _window, cx| {
+            if should_open_resource(double_click_to_open, event.click_count()) {
                 this_open.update(cx, |this, cx| this.open_resource_by_index(idx, cx));
             }
         })
@@ -165,8 +203,14 @@ fn render_resource_card(
                 .w_full()
                 .text_center()
                 .child(display.to_string()),
-        )
-        .into_any_element()
+        );
+
+    if drag_active && enable_reorder {
+        card = card
+            .child(resource_reorder_zone(entry_id, false, this_reorder.clone()))
+            .child(resource_reorder_zone(entry_id, true, this_reorder));
+    }
+    card.into_any_element()
 }
 
 impl ToolboxApp {
@@ -195,8 +239,10 @@ impl ToolboxApp {
         let row_count = (resources.len() + columns - 1) / columns;
         let this_open = cx.entity();
         let this_menu = cx.entity();
+        let this_reorder = cx.entity();
         let icons = self.icons.clone();
         let double_click_to_open = self.resource_double_click_to_open;
+        let enable_reorder = !self.layout_locked;
 
 
         let content: AnyElement = if !has_group {
@@ -291,8 +337,11 @@ impl ToolboxApp {
                                     icons.clone(),
                                     high_priority,
                                     double_click_to_open,
+                                    enable_reorder,
+                                    app.has_active_drag(),
                                     this_open.clone(),
                                     this_menu.clone(),
+                                    this_reorder.clone(),
                                 )
                             })
                             .collect();
@@ -348,6 +397,9 @@ impl ToolboxApp {
                         // 必须用 defer_in 把实际处理延迟到 COM 栈弹出之后
                         let path_bufs: Vec<std::path::PathBuf> = paths.paths().to_vec();
                         cx.defer_in(window, move |this, _w, cx| {
+                            if !this.ensure_layout_editable(cx) {
+                                return;
+                            }
                             // 构造一个 ExternalPaths 来复用现有逻辑
                             // 但 ExternalPaths 不支持构造，直接在这里内联处理
                             if let Some(catalog_id) = this.selected_catalog_id() {

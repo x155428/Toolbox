@@ -203,6 +203,31 @@ impl ToolboxApp {
         cx.notify();
     }
 
+    // @Description: 切换布局锁。锁定后资源与分组的增删改、移动、排序都不可执行。
+    // @param locked 是否锁定
+    pub(crate) fn set_layout_locked(&mut self, locked: bool, cx: &mut Context<Self>) {
+        self.layout_locked = locked;
+        let _ = settings_repo::set_bool_setting(&self.db, "layout_locked", locked);
+        self.status_left = if locked {
+            "布局已锁定：资源和分组暂不可变更".into()
+        } else {
+            "布局已解锁".into()
+        };
+        self.refresh_status_bar(cx);
+        cx.notify();
+    }
+
+    // @Description: 写入类操作的统一守卫；锁定时提示并返回 false。
+    // @return true 表示当前允许修改布局
+    pub(crate) fn ensure_layout_editable(&mut self, cx: &mut Context<Self>) -> bool {
+        if !self.layout_locked {
+            return true;
+        }
+        self.status_left = "布局已锁定，请先点击目录标题栏的锁按钮解锁".into();
+        self.refresh_status_bar(cx);
+        false
+    }
+
     // @Description: 开关系统性能采集：开启时启动后台采集线程，关闭时结束线程并清空数据
     // @param enabled 是否采集
     // @param cx 视图上下文

@@ -78,6 +78,8 @@ impl AssetSource for EmbeddedAssets {
             "search.svg" => include_bytes!("../assets/icons/search.svg"),
             "x.svg" => include_bytes!("../assets/icons/x.svg"),
             "trash.svg" => include_bytes!("../assets/icons/trash.svg"),
+            "lock.svg" => include_bytes!("../assets/icons/lock.svg"),
+            "unlock.svg" => include_bytes!("../assets/icons/unlock.svg"),
             "folder.svg" => include_bytes!("../assets/icons/folder.svg"),
             "file.svg" => include_bytes!("../assets/icons/file.svg"),
             "link.svg" => include_bytes!("../assets/icons/link.svg"),

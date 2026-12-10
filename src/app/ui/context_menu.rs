@@ -250,6 +250,7 @@ impl ToolboxApp {
                         menu = menu.item(
                             ContextMenuItem::new("ctx-new-root", "新建分组")
                                 .icon("plus")
+                                .disabled(self.layout_locked)
                                 .on_click(move |_window, cx| {
                                     let this = this_new.clone();
                                     this.update(cx, |this, cx| this.begin_create_group(None, cx));
@@ -263,7 +264,7 @@ impl ToolboxApp {
                         menu = menu.item(
                             ContextMenuItem::new("ctx-add-resource", "添加资源")
                                 .icon("plus")
-                                .disabled(!has_catalog)
+                                .disabled(!has_catalog || self.layout_locked)
                                 .on_click(move |_window, cx| {
                                     let this = this_add.clone();
                                     this.update(cx, |this, cx| this.begin_add_resource(cx));
@@ -293,7 +294,7 @@ impl ToolboxApp {
                     menu = menu.item(
                         ContextMenuItem::new("ctx-new-child", label)
                             .icon("plus")
-                            .disabled(!enabled)
+                            .disabled(!enabled || self.layout_locked)
                             .on_click(move |_window, cx| {
                                 let parent = parent.clone();
                                 let this = this_new.clone();
@@ -307,6 +308,7 @@ impl ToolboxApp {
                 menu = menu.item(
                     ContextMenuItem::new("ctx-rename-node", "重命名")
                         .icon("check")
+                        .disabled(self.layout_locked)
                         .on_click(move |_window, cx| {
                             let target = rename_target.clone();
                             let this = this_rename.clone();
@@ -319,6 +321,7 @@ impl ToolboxApp {
                 menu = menu.item(ContextMenuItem::separator()).item(
                     ContextMenuItem::new("ctx-delete-node", "删除分组")
                         .icon("trash")
+                        .disabled(self.layout_locked)
                         .on_click(move |_window, cx| {
                             let target = target.clone();
                             let this = this_delete.clone();
@@ -553,6 +556,7 @@ impl ToolboxApp {
                     menu = menu.item(
                         ContextMenuItem::new("res-convert-real", "转换为真实资源")
                             .icon("file")
+                            .disabled(self.layout_locked)
                             .on_click(move |_window, cx| {
                                 let this = this_convert.clone();
                                 let path = path_convert.clone();
@@ -580,6 +584,7 @@ impl ToolboxApp {
                 menu = menu.item(
                     ContextMenuItem::new("res-edit", "编辑")
                         .icon("settings")
+                        .disabled(self.layout_locked)
                         .on_click(move |_window, cx| {
                             let this = this_edit.clone();
                             this.update(cx, |this, cx| {
@@ -594,6 +599,7 @@ impl ToolboxApp {
                 menu = menu.item(
                     ContextMenuItem::new("res-rename", "重命名")
                         .icon("check")
+                        .disabled(self.layout_locked)
                         .on_click(move |_window, cx| {
                             let this = this_rename.clone();
                             let name = name_rename.clone();
@@ -608,6 +614,7 @@ impl ToolboxApp {
                 menu = menu.item(
                     ContextMenuItem::new("res-delete", "删除")
                         .icon("trash")
+                        .disabled(self.layout_locked)
                         .on_click(move |_window, cx| {
                             let this = this_delete.clone();
                             this.update(cx, move |this, cx| {

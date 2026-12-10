@@ -215,6 +215,9 @@ impl ToolboxApp {
         target_node_id: &str,
         cx: &mut Context<Self>,
     ) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         let Some(target_catalog_id) = self.catalog_id_of(target_node_id) else {
             self.status_left = "只能移动到目录分组中".into();
             self.refresh_status_bar(cx);
@@ -235,6 +238,70 @@ impl ToolboxApp {
             }
         }
         self.refresh_status_bar(cx);
+    }
+
+    // @Description: 在同一分组内拖动资源卡片排序。
+    //               先把源卡片从顺序中摘除，再按落点插入到目标卡片前/后。
+    // @param source_entry_id 被拖动的资源入口 id
+    // @param target_entry_id 落点资源入口 id
+    // @param after 是否插入到目标之后
+    pub(crate) fn reorder_resource_entry(
+        &mut self,
+        source_entry_id: i64,
+        target_entry_id: i64,
+        after: bool,
+        cx: &mut Context<Self>,
+    ) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
+        let Some(catalog_id) = self.resources.first().map(|(entry, _)| entry.catalog_id) else {
+            return;
+        };
+        if self
+            .resources
+            .iter()
+            .any(|(entry, _)| entry.catalog_id != catalog_id)
+        {
+            return;
+        }
+        let Some(source_pos) = self
+            .resources
+            .iter()
+            .position(|(entry, _)| entry.id == source_entry_id)
+        else {
+            return;
+        };
+        if !self
+            .resources
+            .iter()
+            .any(|(entry, _)| entry.id == target_entry_id)
+        {
+            return;
+        }
+        if source_entry_id == target_entry_id {
+            return;
+        }
+
+        let mut ordered: Vec<i64> = self.resources.iter().map(|(entry, _)| entry.id).collect();
+        let source_id = ordered.remove(source_pos);
+        let target_pos = ordered
+            .iter()
+            .position(|id| *id == target_entry_id)
+            .unwrap_or(ordered.len());
+        ordered.insert(if after { target_pos + 1 } else { target_pos }, source_id);
+
+        match resource_repo::reorder_entries(&self.db, catalog_id, &ordered) {
+            Ok(true) => {
+                self.status_left = "资源顺序已更新".into();
+                self.refresh_resources(cx);
+            }
+            Ok(false) => {}
+            Err(e) => {
+                self.status_left = format!("排序失败：{e}").into();
+                self.refresh_status_bar(cx);
+            }
+        }
     }
 
     // @Description: 解析快捷方式的实际启动目标。
@@ -614,6 +681,9 @@ impl ToolboxApp {
         launch_args: Option<&str>,
         cx: &mut Context<Self>,
     ) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         // 1. 解析最终目标：最多跟随 3 层快捷方式，避免链式 lnk 死循环
         let mut current = target_path
             .map(str::trim)
@@ -742,6 +812,9 @@ impl ToolboxApp {
 
     // @Description: 删除资源绑定（resource_entry），不是删除 resource 本体
     pub(crate) fn delete_resource_entry(&mut self, entry_id: i64, cx: &mut Context<Self>) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         match resource_repo::delete_entry(&self.db, entry_id) {
             Ok(_) => {
                 self.status_left = "已解绑资源".into();
@@ -761,6 +834,9 @@ impl ToolboxApp {
         current_name: String,
         cx: &mut Context<Self>,
     ) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         self.context_menu = None;
         self.settings_dialog = None;
         self.dialog_enter = None;
@@ -851,6 +927,9 @@ impl ToolboxApp {
         new_name: String,
         cx: &mut Context<Self>,
     ) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         let trimmed = new_name.trim();
         let display: Option<String> = if trimmed.is_empty() {
             None
@@ -889,6 +968,9 @@ impl ToolboxApp {
         entry_id: Option<i64>,
         cx: &mut Context<Self>,
     ) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         let Some(res) = resource_repo::get_resource_by_id(&self.db, resource_id)
             .ok()
             .flatten()
@@ -1421,6 +1503,9 @@ impl ToolboxApp {
         target_path: String,
         cx: &mut Context<Self>,
     ) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         let snapshot = form.read(cx).snapshot.clone();
         let entry_id = form.read(cx).entry_id;
 
@@ -1613,6 +1698,9 @@ impl ToolboxApp {
     //               UI 根据选择的类型动态适配字段；保存前统一校验。
     // @param cx 视图上下文
     pub(crate) fn begin_add_resource(&mut self, cx: &mut Context<Self>) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         let theme = use_theme(cx);
         // 目标分组：当前选中的目录分组
         let Some(catalog_id) = self.selected_catalog_id() else {
@@ -1876,6 +1964,9 @@ impl ToolboxApp {
         target_path: &str,
         cx: &mut Context<Self>,
     ) {
+        if !self.ensure_layout_editable(cx) {
+            return;
+        }
         let trimmed = target.trim();
         if trimmed.is_empty() {
             self.status_left = "请输入路径或网址".into();

@@ -43,11 +43,24 @@ impl ToolboxApp {
         let this_resource_drop = cx.entity();
         let this_new = cx.entity();
         let this_clear = cx.entity();
+        let this_lock = cx.entity();
         let this_root_menu = cx.entity();
         let this_header_menu = cx.entity();
 
-        // 搜索过滤时禁用拖拽，避免可见位置与真实兄弟顺序不一致
-        let enable_drag = query.is_empty();
+        // 搜索过滤或布局锁定时禁用拖拽，避免可见位置与真实兄弟顺序不一致
+        let enable_drag = query.is_empty() && !self.layout_locked;
+
+        let lock_icon = if self.layout_locked { "lock" } else { "unlock" };
+        let lock_variant = if self.layout_locked {
+            ButtonVariant::Secondary
+        } else {
+            ButtonVariant::Ghost
+        };
+        let lock_tip = if self.layout_locked {
+            "锁定中，点击解锁"
+        } else {
+            "锁定布局（禁止变更资源和分组）"
+        };
 
         let tree = AppTreeView::new(
             nodes,
@@ -143,6 +156,29 @@ impl ToolboxApp {
             )
             .child(
                 HoverCard::new()
+                    .id("hover-card-layout-lock")
+                    .position(HoverCardPosition::Top)
+                    .alignment(HoverCardAlignment::Center)
+                    .min_w(px(160.0))
+                    .trigger(
+                        Button::new("layout-lock", "")
+                            .variant(lock_variant)
+                            .size(ButtonSize::Icon)
+                            .icon(lock_icon)
+                            .aria_label(lock_tip)
+                            .h(px(28.0))
+                            .min_w(px(28.0))
+                            .max_w(px(28.0))
+                            .px(px(6.0))
+                            .on_click(move |_event, _window, cx| {
+                                let locked = !this_lock.read(cx).layout_locked;
+                                this_lock.update(cx, |this, cx| this.set_layout_locked(locked, cx));
+                            }),
+                    )
+                    .content(div().px_2().py_0().text_xs().child(lock_tip)),
+            )
+            .child(
+                HoverCard::new()
                     .id("hover-card-new-root-group")
                     .position(HoverCardPosition::Top)
                     .alignment(HoverCardAlignment::Center)
@@ -158,6 +194,7 @@ impl ToolboxApp {
                             .min_w(px(28.0))
                             .max_w(px(28.0))
                             .px(px(6.0))
+                            .disabled(self.layout_locked)
                             .on_click(move |_event, _window, cx| {
                                 this_new.update(cx, |this, cx| this.begin_create_group(None, cx));
                             }),
@@ -181,6 +218,7 @@ impl ToolboxApp {
                             .min_w(px(28.0))
                             .max_w(px(28.0))
                             .px(px(6.0))
+                            .disabled(self.layout_locked)
                             .on_click(move |_event, _window, cx| {
                                 this_clear.update(cx, |this, cx| this.begin_clear_all(cx));
                             }),

@@ -4,6 +4,8 @@
 //! - `resource`       存储真实资源信息（folder / file / app / url）
 //! - `resource_entry`  建立资源与目录（catalog_node）的绑定关系
 
+use std::collections::HashSet;
+
 use super::sqlite_sys::{self, Connection, Param};
 
 /// 资源类型，对应 resource.type 的允许值。
@@ -256,6 +258,62 @@ pub fn next_entry_sort_order(conn: &Connection, catalog_id: i64) -> Result<i64, 
         &[Param::Int64(catalog_id)],
     )?;
     Ok(rows.first().and_then(|r| sqlite_sys::as_i64(&r[0])).unwrap_or(0))
+}
+
+// @Description: 按给定顺序重排同一分组下的资源入口
+//               先校验顺序覆盖全部入口且无重复，再在事务中逐条写 sort_order。
+// @param conn 数据库连接
+// @param catalog_id 分组 id
+// @param ordered_entry_ids 期望的新顺序（资源入口 id 列表）
+// @return 是否发生排序变化
+pub fn reorder_entries(
+    conn: &Connection,
+    catalog_id: i64,
+    ordered_entry_ids: &[i64],
+) -> Result<bool, String> {
+    with_transaction(conn, || {
+        let rows = conn.query(
+            "SELECT id FROM resource_entry WHERE catalog_id = ?1",
+            &[Param::Int64(catalog_id)],
+        )?;
+        let existing: HashSet<i64> = rows
+            .iter()
+            .filter_map(|row| sqlite_sys::as_i64(&row[0]))
+            .collect();
+        let requested: HashSet<i64> = ordered_entry_ids.iter().copied().collect();
+
+        if ordered_entry_ids.len() != requested.len()
+            || existing != requested
+        {
+            return Err("资源顺序已变化，请重试".into());
+        }
+
+        let current: Vec<i64> = conn.query(
+            "SELECT id FROM resource_entry WHERE catalog_id = ?1 ORDER BY sort_order, id",
+            &[Param::Int64(catalog_id)],
+        )?
+        .iter()
+        .filter_map(|row| sqlite_sys::as_i64(&row[0]))
+        .collect();
+        if current.as_slice() == ordered_entry_ids {
+            return Ok(false);
+        }
+
+        let now = now_ms();
+        for (index, entry_id) in ordered_entry_ids.iter().enumerate() {
+            conn.execute(
+                "UPDATE resource_entry SET sort_order = ?1, updated_at = ?2
+                 WHERE id = ?3 AND catalog_id = ?4",
+                &[
+                    Param::Int64(index as i64),
+                    Param::Int64(now),
+                    Param::Int64(*entry_id),
+                    Param::Int64(catalog_id),
+                ],
+            )?;
+        }
+        Ok(true)
+    })
 }
 
 // @Description: 把一行 JOIN 查询结果映射为 (入口, 资源)

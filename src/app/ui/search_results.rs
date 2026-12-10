@@ -54,7 +54,9 @@ impl ToolboxApp {
                                 .gap_2()
                                 .px_2()
                                 .cursor_pointer()
-                                .on_mouse_down(MouseButton::Left, move |_, _, cx| {
+                                // 与资源卡片同理：文件打开可能隐藏窗口，必须等 mouseup
+                                // 派发完成后再执行，避免 GPUI 残留按下/选中状态。
+                                .on_click(move |_, _, cx| {
                                     this_row.update(cx, |this, cx| {
                                         this.activate_search_result(index, cx);
                                     });
